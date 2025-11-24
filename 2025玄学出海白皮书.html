@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025东方玄学出海实战白皮书</title>
+    
+    <!-- 1. 引入 Tailwind CSS (样式) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. 引入 React 和 ReactDOM (更换为 cdnjs 源，更加稳定) -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    
+    <!-- 3. 引入 Prop-types (Recharts 依赖) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
+    
+    <!-- 4. 引入 Recharts (更换为 cdnjs 源) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+    
+    <!-- 5. 引入 Babel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    
+    <style>
+        body { background-color: #f8fafc; }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // 确保 React 和 Recharts 全局变量存在
+        const { useState, useEffect } = React;
+        const { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } = Recharts;
+
+        // 简化的 Icon 组件
+        const Icons = {
+            Menu: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
+            X: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 18 18"/></svg>,
+            Target: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+            Globe: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>,
+            Zap: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            DollarSign: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+            Shield: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>,
+            Calendar: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>,
+            TrendingUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+            BookOpen: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+            Video: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>,
+            Feather: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/></svg>,
+            Smartphone: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        };
+
+        // --- 数据 ---
+        const costData = [
+            { name: '专用二手 iPhone', value: 175, color: '#8884d8' },
+            { name: '样品采购 (水晶)', value: 80, color: '#82ca9d' },
+            { name: 'AI 工具月费', value: 40, color: '#ffc658' },
+            { name: '美区 SIM 卡', value: 30, color: '#ff8042' },
+            { name: '静态住宅 IP', value: 15, color: '#0088FE' },
+            { name: 'Shopify Starter', value: 5, color: '#00C49F' },
+            { name: '域名', value: 15, color: '#FFBB28' },
+        ];
+
+        const marketTrendData = [
+            { name: '2023', 泛娱乐星座: 70, 深度八字咨询: 30 },
+            { name: '2024', 泛娱乐星座: 55, 深度八字咨询: 45 },
+            { name: '2025 (预测)', 泛娱乐星座: 35, 深度八字咨询: 65 },
+        ];
+
+        const baziTableData = [
+            { master: '甲木 (Yang Wood)', trait: '坚韧的大树', advice: '你很有原则，但也容易折断。学学柳树，弯曲而非对抗。', crystal: '绿幽灵 (适应力)' },
+            { master: '丁火 (Yin Fire)', trait: '暗夜烛光', advice: '你敏感且耗神。现在的焦虑是因为你试图照亮所有人。', crystal: '紫水晶 (安神)' },
+            { master: '庚金 (Yang Metal)', trait: '锋利战斧', advice: '执行力强，但言语伤人。真正的力量是“收”而非“放”。', crystal: '海蓝宝 (柔化)' },
+            { master: '癸水 (Yin Water)', trait: '云雾之雨', advice: '思虑过重。你需要的不是更多思考，而是落地的行动。', crystal: '黑曜石 (扎根)' },
+        ];
+
+        const affiliateData = [
+            { name: 'Conscious Items', rate: '20%-30%', fit: '能量疗愈', level: '高转化' },
+            { name: 'Sivana Spirit', rate: '~10%', fit: '禅意生活', level: '高客单' },
+            { name: 'Tiny Rituals', rate: '10%-15%', fit: '高定宝石', level: '高品质' },
+            { name: 'FateMaster (虚拟)', rate: '50%-75%', fit: '运势报告', level: '纯利润' },
+        ];
+
+        // --- 组件 ---
+        const SectionHeader = ({ icon: Icon, title, subtitle }) => (
+            <div className="mb-6 border-l-4 border-emerald-600 pl-4">
+                <h2 className="flex items-center text-2xl font-bold text-slate-800">
+                    <span className="mr-3 text-emerald-700"><Icon /></span>
+                    {title}
+                </h2>
+                {subtitle && <p className="mt-1 text-slate-500">{subtitle}</p>}
+            </div>
+        );
+
+        const Card = ({ children, className = "" }) => (
+            <div className={`rounded-xl bg-white p-6 shadow-sm border border-slate-100 ${className}`}>
+                {children}
+            </div>
+        );
+
+        const StepCard = ({ number, title, desc, icon: Icon }) => (
+            <div className="relative flex flex-col items-start rounded-lg bg-slate-50 p-4 transition-all hover:bg-emerald-50 hover:shadow-md">
+                <div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                    {number}
+                </div>
+                <div className="mb-3 text-emerald-500"><Icon /></div>
+                <h4 className="mb-2 font-bold text-slate-800">{title}</h4>
+                <p className="text-sm text-slate-600">{desc}</p>
+            </div>
+        );
+
+        const NavItem = ({ id, title, activeId, onClick, icon: Icon }) => (
+            <button
+                onClick={() => onClick(id)}
+                className={`flex w-full items-center rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors ${
+                    activeId === id
+                        ? 'bg-emerald-600 text-white shadow-md'
+                        : 'text-slate-600 hover:bg-slate-100'
+                }`}
+            >
+                <span className="mr-3 h-4 w-4"><Icon /></span>
+                {title}
+            </button>
+        );
+
+        // --- 主应用 ---
+        function App() {
+            const [activeSection, setActiveSection] = useState('executive');
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                    setActiveSection(id);
+                    setIsMobileMenuOpen(false);
+                }
+            };
+
+            const navItems = [
+                { id: 'executive', title: '1. 执行摘要', icon: Icons.Target },
+                { id: 'market', title: '2. 市场格局', icon: Icons.Globe },
+                { id: 'mechanics', title: '3. 核心机制', icon: Icons.Zap },
+                { id: 'monetization', title: '4. 变现模型', icon: Icons.DollarSign },
+                { id: 'tech', title: '5. 技术基建', icon: Icons.Shield },
+                { id: 'snake-year', title: '6. 蛇年布局', icon: Icons.Calendar },
+                { id: 'financials', title: '7. 财务风控', icon: Icons.TrendingUp },
+            ];
+
+            return (
+                <div className="flex h-screen w-full flex-col md:flex-row font-sans">
+                    
+                    {/* 移动端头部 */}
+                    <div className="flex items-center justify-between bg-white p-4 shadow-sm md:hidden z-20 sticky top-0">
+                        <div className="font-bold text-emerald-800">2025 八字出海白皮书</div>
+                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                            {isMobileMenuOpen ? <Icons.X /> : <Icons.Menu />}
+                        </button>
+                    </div>
+
+                    {/* 侧边栏 */}
+                    <aside
+                        className={`fixed inset-y-0 left-0 z-10 w-72 transform bg-white shadow-xl transition-transform duration-300 md:static md:translate-x-0 ${
+                            isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                        }`}
+                    >
+                        <div className="flex h-full flex-col">
+                            <div className="flex items-center justify-center border-b border-slate-100 p-6">
+                                <div className="text-center">
+                                    <h1 className="text-xl font-extrabold text-emerald-900">玄学出海实战</h1>
+                                    <p className="mt-1 text-xs font-medium text-emerald-500 tracking-widest">2025 PROFESSIONAL</p>
+                                </div>
+                            </div>
+                            <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+                                {navItems.map((item) => (
+                                    <NavItem
+                                        key={item.id}
+                                        {...item}
+                                        activeId={activeSection}
+                                        onClick={scrollToSection}
+                                    />
+                                ))}
+                            </nav>
+                            <div className="border-t border-slate-100 p-4">
+                                <div className="rounded-lg bg-slate-900 p-4 text-xs text-slate-400">
+                                    <p>核心：现代八字, 能量管理, 乙巳年</p>
+                                    <p className="mt-2 text-right">v2.1 Revised</p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* 主内容区 */}
+                    <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+                        <div className="mx-auto max-w-5xl space-y-12 pb-20">
+                            
+                            {/* 1. 执行摘要 */}
+                            <section id="executive" className="scroll-mt-20">
+                                <div className="rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-600 p-8 text-white shadow-lg">
+                                    <h1 className="mb-4 text-3xl font-bold md:text-4xl">2025 东方玄学出海实战白皮书</h1>
+                                    <p className="text-lg opacity-90">基于“正统八字” (Authentic Bazi) 逻辑的内容营销与水晶变现战略</p>
+                                    <div className="mt-6 flex flex-wrap gap-3">
+                                        <span className="rounded-full bg-white/20 px-3 py-1 text-sm backdrop-blur-sm">#TikTok Shop</span>
+                                        <span className="rounded-full bg-white/20 px-3 py-1 text-sm backdrop-blur-sm">#心灵疗愈</span>
+                                        <span className="rounded-full bg-white/20 px-3 py-1 text-sm backdrop-blur-sm">#知识变现</span>
+                                    </div>
+                                </div>
+                                
+                                <div className="mt-8 grid gap-6 md:grid-cols-2">
+                                    <Card>
+                                        <h3 className="mb-3 flex items-center font-bold text-emerald-900"><span className="mr-2"><Icons.Globe/></span> 宏观机遇</h3>
+                                        <p className="text-sm leading-relaxed text-slate-600">
+                                            全球经济波动加剧，西方用户从追求“娱乐化星座”转向寻求<strong>“深层人生指引”</strong>。八字提供了比星座更精准的个人化能量地图。
+                                        </p>
+                                    </Card>
+                                    <Card>
+                                        <h3 className="mb-3 flex items-center font-bold text-emerald-900"><span className="mr-2"><Icons.Shield/></span> 模式迭代</h3>
+                                        <p className="text-sm leading-relaxed text-slate-600">
+                                            抛弃低俗吐槽，建立<strong>“东方导师”</strong>人设。通过“解读性格 + 预测运势 + 提供能量解药（水晶）”建立高信任闭环。
+                                        </p>
+                                    </Card>
+                                </div>
+                            </section>
+
+                            {/* 2. 市场格局 */}
+                            <section id="market" className="scroll-mt-20">
+                                <SectionHeader 
+                                    icon={Icons.TrendingUp} 
+                                    title="市场格局：从“爱与光”到“深度指引”" 
+                                    subtitle="用户不再需要鸡汤，他们需要地图"
+                                />
+                                <div className="grid gap-8 md:grid-cols-2">
+                                    <div className="h-64 w-full bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                                        <h4 className="mb-4 text-sm font-bold text-center text-slate-500">玄学内容消费趋势</h4>
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <BarChart data={marketTrendData}>
+                                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                                <XAxis dataKey="name" fontSize={12} />
+                                                <YAxis fontSize={12}/>
+                                                <Tooltip cursor={{fill: 'transparent'}} />
+                                                <Legend wrapperStyle={{fontSize: '12px'}}/>
+                                                <Bar dataKey="泛娱乐星座" fill="#cbd5e1" name="娱乐星座 (Memes)" />
+                                                <Bar dataKey="深度八字咨询" fill="#10b981" name="深度八字 (Guidance)" />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <Card className="border-l-4 border-l-teal-500">
+                                            <h4 className="font-bold">核心话术：五行缺失</h4>
+                                            <p className="mt-2 text-sm text-slate-600">
+                                                "You are missing Fire in your chart..." (缺火导致动力不足) -> 推荐火属性水晶。
+                                            </p>
+                                        </Card>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* 3. 核心机制 */}
+                            <section id="mechanics" className="scroll-mt-20">
+                                <SectionHeader 
+                                    icon={Icons.Zap} 
+                                    title="核心机制：八字内容中台" 
+                                    subtitle="复杂命理 -> 现代建议"
+                                />
+                                
+                                <div className="mb-8 overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+                                    <table className="w-full text-left text-sm">
+                                        <thead className="bg-slate-100 text-slate-700">
+                                            <tr>
+                                                <th className="p-4 font-bold">日主</th>
+                                                <th className="hidden p-4 font-bold md:table-cell">意象</th>
+                                                <th className="p-4 font-bold">现代建议 (Guidance)</th>
+                                                <th className="p-4 font-bold text-emerald-600">能量补给</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100 bg-white">
+                                            {baziTableData.map((row, i) => (
+                                                <tr key={i} className="hover:bg-slate-50">
+                                                    <td className="p-4 font-medium text-slate-800">{row.master}</td>
+                                                    <td className="hidden p-4 text-slate-500 md:table-cell">{row.trait}</td>
+                                                    <td className="p-4 text-xs text-slate-600">{row.advice}</td>
+                                                    <td className="p-4 font-medium text-emerald-600">{row.crystal}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <h3 className="mb-4 text-lg font-bold text-slate-800">AI 内容生产 SOP</h3>
+                                <div className="grid gap-4 md:grid-cols-4">
+                                    <StepCard number="1" title="知识库" icon={Icons.BookOpen} desc="GPT 扮演禅师，解读八字人格。" />
+                                    <StepCard number="2" title="数字人" icon={Icons.Video} desc="HeyGen 生成智者形象，背景素雅。" />
+                                    <StepCard number="3" title="混剪" icon={Icons.Feather} desc="CapCut 配 Alpha 脑波音乐 + 治愈空镜。" />
+                                    <StepCard number="4" title="沉淀" icon={Icons.Smartphone} desc="引导点击主页获取免费运势报告。" />
+                                </div>
+                            </section>
+
+                             {/* 4. 变现 */}
+                            <section id="monetization" className="scroll-mt-20">
+                                <SectionHeader icon={Icons.DollarSign} title="变现模型" subtitle="信任溢价" />
+                                <div className="grid gap-6 md:grid-cols-2">
+                                    <div className="rounded-xl border-2 border-emerald-100 bg-white p-6">
+                                        <h3 className="text-xl font-bold text-emerald-700 mb-2">模式 A: 联盟分销 (推荐)</h3>
+                                        <p className="text-sm text-slate-600 mb-4">轻资产，无库存。适合起步。</p>
+                                        <div className="space-y-2">
+                                            {affiliateData.map((item, i) => (
+                                                <div key={i} className="flex justify-between bg-slate-50 p-2 text-xs rounded">
+                                                    <span>{item.name}</span>
+                                                    <span className="text-emerald-600">{item.rate}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
+                                        <h3 className="text-xl font-bold text-slate-700 mb-2">模式 B: 独立站定制</h3>
+                                        <p className="text-sm text-slate-600 mb-4">Shopify 独立站，卖“八字定制手串”。</p>
+                                        <div className="text-xs bg-white p-2 rounded border">
+                                            核心卖点：根据你的八字缺什么补什么，附带开光说明卡。
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* 5. 技术基建 */}
+                            <section id="tech" className="scroll-mt-20">
+                                <SectionHeader icon={Icons.Shield} title="技术基建" subtitle="合规运营红线" />
+                                <div className="rounded-xl bg-slate-900 p-6 text-slate-300">
+                                    <div className="grid gap-6 md:grid-cols-2">
+                                        <div>
+                                            <h5 className="mb-2 font-bold text-emerald-400">硬件</h5>
+                                            <ul className="list-disc pl-4 text-sm"><li>美版无锁 iPhone (还原出厂)</li><li>专机专用，不装国内App</li></ul>
+                                        </div>
+                                        <div>
+                                            <h5 className="mb-2 font-bold text-emerald-400">网络</h5>
+                                            <ul className="list-disc pl-4 text-sm"><li>使用 ISP 静态住宅 IP</li><li>必须插美区 SIM 卡</li></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* 6. 蛇年 */}
+                            <section id="snake-year" className="scroll-mt-20">
+                                <SectionHeader icon={Icons.Calendar} title="2026 乙巳蛇年" subtitle="化解太岁" />
+                                <div className="grid gap-4 md:grid-cols-3">
+                                    <Card className="bg-red-50 border-red-100"><h4 className="font-bold text-red-800">趋势</h4><p className="text-xs mt-2 text-red-700">木火年火旺，喜水/忌火人群易焦虑。</p></Card>
+                                    <Card className="bg-emerald-50 border-emerald-100"><h4 className="font-bold text-emerald-800">解药</h4><p className="text-xs mt-2 text-emerald-700">推“降燥”产品：黑曜石(水)、白水晶(金)。</p></Card>
+                                    <Card className="bg-blue-50 border-blue-100"><h4 className="font-bold text-blue-800">Hook</h4><p className="text-xs mt-2 text-blue-700 italic">"2026 is a Fire year. You need Water energy to stay cool."</p></Card>
+                                </div>
+                            </section>
+
+                            {/* 7. 财务 */}
+                            <section id="financials" className="scroll-mt-20">
+                                <SectionHeader icon={Icons.TrendingUp} title="财务测算" subtitle="启动预算: ~$400" />
+                                <div className="grid gap-8 md:grid-cols-2">
+                                    <div className="h-64 w-full">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <PieChart>
+                                                <Pie data={costData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                                                    {costData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                                                </Pie>
+                                                <Tooltip />
+                                                <Legend verticalAlign="bottom" height={36}/>
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                    <div className="flex flex-col justify-center">
+                                        <div className="bg-emerald-50 p-4 rounded border border-emerald-100 text-sm text-emerald-800">
+                                            <p><strong>高客单价：</strong>专业路线客单价可达 $49 - $89。</p>
+                                            <p className="mt-2"><strong>核心资产：</strong>Email 列表 (复购流年运势)。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
